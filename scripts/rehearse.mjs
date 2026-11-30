@@ -93,6 +93,17 @@ try {
   assert.equal(affected.status,200);
   assert.equal((await affected.json()).creditSeconds,45);
   assert.equal((await get('control')).status,403);
+  if (process.env.GITHUB_ACTIONS === 'true' || process.env.CHROME_BIN) {
+    const {stdout:html} = await run(process.env.CHROME_BIN || 'google-chrome',[
+      '--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+      '--user-data-dir='+join(dir,'chrome'),'--virtual-time-budget=4000',
+      '--dump-dom','http://127.0.0.1:8080/'
+    ],{timeout:30000});
+    for (const expected of ['>Access granted<','>Access denied<','>45 s<','>0 s<']) {
+      assert.ok(html.includes(expected),'Missing dashboard result '+expected);
+    }
+    console.log('Dashboard rendered both decisions and credit amounts in Chrome.');
+  }
   console.log('Local rehearsal passed: two signed reports, one 45-second credit, affected HTTP 200, control HTTP 403.');
 } finally {
   for (const proc of processes) proc.kill();
