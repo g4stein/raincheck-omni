@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raincheck · Live access test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ec;color:#172f2a;font:17px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:900px;margin:6vh auto;padding:24px}header{border-bottom:1px solid #acb7ab;padding-bottom:22px}
+h1{margin:0;font:normal clamp(48px,9vw,90px)/1 Georgia,serif;letter-spacing:-.055em}header p{margin:12px 0 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+article{padding:24px;border:1px solid #bbc4b8;border-radius:12px;background:#fffef9}h2{margin:0 0 10px;font-size:19px}
+strong{font-size:28px;color:#385441}strong[data-status="200"]{color:#00663f}strong[data-status="403"]{color:#883e23}
+dl{margin:18px 0 0}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #d6dcce;padding:8px 0}
+dd{margin:0;font-variant-numeric:tabular-nums}a{color:#214f70}footer{font-size:14px}button{padding:8px 16px;color:white;border:0;border-radius:6px;background:#214f42;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #387ca4;outline-offset:3px}
+</style>
+<main><header><h1>Raincheck</h1><p>Can a subscriber still open the test service after the original plan expires?</p></header>
+<section aria-label="Plan access"><article id="affected"><h2>Credited plan</h2><strong>Checking…</strong><dl></dl><a href="/affected">Open test resource</a></article>
+<article id="control"><h2>Control plan</h2><strong>Checking…</strong><dl></dl><a href="/control">Open test resource</a></article></section>
+<footer><button id="refresh">Check access</button> <span id="stamp"></span><p>Each check requests both resources from this laptop. The credited plan reads its expiry from the registry. The control uses the original expiry.</p></footer></main>
+<script>
+const time = unix => new Date(unix * 1000).toLocaleTimeString();
+async function check(id) {
+  const card=document.getElementById(id), status=card.querySelector('strong'), list=card.querySelector('dl');
+  try {
+    const response=await fetch('/'+id,{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    const record=await response.json();
+    if (![200,403].includes(response.status)) throw Error('unavailable');
+    status.dataset.status=response.status;
+    status.textContent=response.status===200?'Access granted':'Access denied';
+    list.replaceChildren();
+    for(const [label,value] of [['Original expiry',time(record.original)],['Current expiry',time(record.expiry)],['Time credited',record.creditSeconds+' s'],['HTTP response',response.status]]) {
+      const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
+      term.textContent=label;detail.textContent=value;row.append(term,detail);list.append(row);
+    }
+  } catch {
+    status.textContent='Check unavailable';delete status.dataset.status;list.replaceChildren();
+  }
+}
+let running=false;
+async function refresh(){
+  if(running)return;running=true;
+  try{await Promise.all(['affected','control'].map(check));document.getElementById('stamp').textContent='Last checked '+new Date().toLocaleTimeString();}
+  finally{running=false;}
+}
+document.getElementById('refresh').onclick=refresh;refresh();setInterval(refresh,3000);
+</script></html>

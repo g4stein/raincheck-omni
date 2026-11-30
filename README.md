@@ -1,14 +1,14 @@
 # Raincheck
 
-Raincheck restores prepaid Wi-Fi time when two enrolled probes corroborate an outage on the subscriber’s network. The first milestone is an executable reference policy for credit calculation.
+Raincheck restores prepaid Wi-Fi time when two enrolled probes corroborate an outage on the subscriber’s network. The repository includes signed outage probes, a Reactive policy, a callback registry, and a laptop-hosted access test.
 
-Run `node --test` with Node.js 20 or newer.
+Run `node --test` with Node.js 22 or newer.
 
 ## Credit policy
 
 A plan has a network, an activation time, and a paid-through time. All times are integer Unix seconds and intervals include their start and exclude their end. Two distinct enrolled witnesses must report the same network down. Credit equals the total length of their overlapping downtime inside the original paid period. Repeated and overlapping reports count only once.
 
-The reference function recomputes an absolute expiry from the original paid period and the full observation history. Supply verified observations only. The function does not authenticate reporters. The live milestone requires signed probe evidence, a Lasna reaction, a destination callback, and a test access controller enforcing the credited expiry. The tests use synthetic observations.
+The reference function recomputes an absolute expiry from the original paid period and the full observation history. Supply verified observations only. The function does not authenticate reporters. The signed-report wrapper authenticates locally recorded observations. Unit tests use synthetic observations. The public-network demonstration requires a real outage and a confirmed Lasna-to-Base callback.
 
 ## Hotspot testnet demo
 
@@ -33,6 +33,10 @@ node scripts/chain.mjs address b.pem
 ```
 
 Fund the two printed public addresses with Base Sepolia test ETH for reporting. Load a dedicated testnet deployer key into TESTNET_DEPLOYER_KEY locally. This account needs Base Sepolia test ETH and Lasna test REACT. The deployment sends 0.001 test ETH to the callback recipient and 0.1 test REACT to the reactive policy by default. BASE_FUND and LASNA_FUND override the amounts. Verify current callback fees and RPC/proxy details in the [network documentation](https://dev.reactive.network/origins-and-destinations). Keep the keys on the laptop.
+
+### Rehearse without public testnet funds
+
+After installing the dependencies and running Forge above, run `node scripts/rehearse.mjs`. It starts two local Anvil chains, generates temporary probe wallets, deploys the contracts, uploads signed example intervals, delivers the observed log and requested callback through a simulated validator, and checks the HTTP responses. It also retries both reports and repeats callback delivery. Temporary keys are discarded. No public chain transactions are submitted. The GitHub test workflow runs this same rehearsal.
 
 ### Capture the outage
 
