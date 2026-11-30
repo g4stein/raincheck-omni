@@ -1,0 +1,8 @@
+{
+  "name": "raincheck-omni",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {"test": "node --test", "probe": "node scripts/probe.mjs", "chain": "node scripts/chain.mjs", "gate": "node scripts/gate.mjs"},
+  "dependencies": {"ethers": "6.15.0"}
+}
