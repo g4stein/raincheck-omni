@@ -32,7 +32,7 @@ contract RaincheckTest {
         vm.etch(system, address(new SystemStub()).code);
         inbox = new OutageInbox(a,b);
         policy = new RaincheckPolicy(84532,address(inbox),100,200);
-        registry = new AccessRegistry(IPayable(system),address(policy),100,200);
+        registry = new AccessRegistry(IPayable(payable(system)),address(policy),100,200);
         policy.bindRegistry(address(registry));
     }
     function deliver(uint256 witness,uint64 from,uint64 until) internal {
