@@ -32,7 +32,16 @@ node scripts/chain.mjs address a.pem
 node scripts/chain.mjs address b.pem
 ```
 
-Fund the two printed public addresses with Base Sepolia test ETH for reporting. Load a dedicated testnet deployer key into TESTNET_DEPLOYER_KEY locally. This account needs Base Sepolia test ETH and Lasna test REACT. The deployment sends 0.001 test ETH to the callback recipient and 0.1 test REACT to the reactive policy by default. BASE_FUND and LASNA_FUND override the amounts. Verify current callback fees and RPC/proxy details in the [network documentation](https://dev.reactive.network/origins-and-destinations). Keep the keys on the laptop.
+Fund the two printed public addresses with Base Sepolia test ETH for reporting. Keep the dedicated testnet deployer key on your laptop. If you already made `deployer.pem`, reuse it. In PowerShell:
+
+```powershell
+$env:TESTNET_DEPLOYER_PEM = (Resolve-Path .\deployer.pem).Path
+node scripts/chain.mjs deployer-address
+```
+
+The command above prints only the public address and does not connect to a chain. Compare it with the public address you funded. Optionally set `TESTNET_DEPLOYER_ADDRESS` to that address to make a mismatch stop deployment. In Bash use `export TESTNET_DEPLOYER_PEM="$PWD/deployer.pem"` instead. The older `TESTNET_DEPLOYER_KEY` input still works; set only one of the two inputs.
+
+The deployer needs Base Sepolia test ETH and Lasna test REACT. The deployment sends 0.001 test ETH to the callback recipient and 0.1 test REACT to the reactive policy by default. BASE_FUND and LASNA_FUND override the amounts. Verify current callback fees and RPC/proxy details in the [network documentation](https://dev.reactive.network/origins-and-destinations). Deployment checks both balances before sending the first transaction. A balance above the configured funding is necessary, but the remaining balance must also cover network fees.
 
 ### Rehearse without public testnet funds
 

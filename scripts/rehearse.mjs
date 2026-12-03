@@ -17,7 +17,8 @@ const processes = [];
 const system = '0x8888888888888888888888888888888888888888';
 const proxy = '0x476F44b11F5C942c58f4c8E3d0300E5710743585';
 const env = {...process.env, BASE_RPC:'http://127.0.0.1:18545', LASNA_RPC:'http://127.0.0.1:18546',
-  TESTNET_DEPLOYER_KEY:Wallet.createRandom().privateKey};
+  TESTNET_DEPLOYER_KEY:Wallet.createRandom().privateKey,
+  TESTNET_DEPLOYER_PEM:"", TESTNET_DEPLOYER_ADDRESS:"", BASE_FUND:"0.001", LASNA_FUND:"0.1"};
 const cli = async (script, ...args) => (await run(process.execPath, [script, ...args], {env})).stdout.trim();
 const artifact = async path => JSON.parse(await readFile('out/' + path + '.json','utf8'));
 const base = new JsonRpcProvider(env.BASE_RPC);
